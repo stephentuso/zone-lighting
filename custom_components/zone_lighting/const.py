@@ -133,9 +133,7 @@ SERVICE_ROLLBACK_SELECT = "rollback_select"
 
 _DOMAIN_SCHEMA = vol.Schema(
     {
-        key: validator
-        for key, validator in map(
-            lambda entry: (entry["schema_key"], entry["validator"]), OPTIONS_LIST
-        )
+        vol.Required(CONF_NAME): cv.string,
+        **{entry["schema_key"]: entry["validator"] for entry in OPTIONS_LIST},
     },
 )

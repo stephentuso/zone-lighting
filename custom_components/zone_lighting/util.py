@@ -5,7 +5,6 @@ from copy import deepcopy
 from enum import Enum
 from typing import TYPE_CHECKING, Any
 
-from homeassistant.config_entries import SOURCE_IMPORT
 from homeassistant.const import (
     ATTR_ENTITY_ID,
 )
@@ -67,7 +66,7 @@ def parse_config(
 async def initialize_with_config(
     hass: HomeAssistant,
     config_entry: ConfigEntry,
-) -> dict[str, Any] | None:
+) -> dict[str, Any]:
     """Initialize Zone Lighting config entry."""
     data = hass.data[DOMAIN]
     assert config_entry.entry_id in data
@@ -76,18 +75,6 @@ async def initialize_with_config(
         data,
         config_entry,
     )
-    if (  # Skip deleted YAML config entries or first time YAML config entries
-        config_entry.source == SOURCE_IMPORT
-        and config_entry.unique_id not in data.get("__yaml__", set())
-    ):
-        _LOGGER.warning(
-            "Deleting Zone Lighting switch '%s' because YAML"
-            " defined switch has been removed from YAML configuration",
-            config_entry.unique_id,
-        )
-        await hass.config_entries.async_remove(config_entry.entry_id)
-        return None
-
     return parse_config(config_entry)
 
 

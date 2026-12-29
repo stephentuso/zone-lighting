@@ -65,9 +65,6 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_import(self, user_input=None):
         """Handle configuration by YAML file."""
         await self.async_set_unique_id(user_input[CONF_NAME])
-        # Keep a list of switches that are configured via YAML
-        data = self.hass.data.setdefault(DOMAIN, {})
-        data.setdefault("__yaml__", set()).add(self.unique_id)
 
         for entry in self._async_current_entries():
             if entry.unique_id == self.unique_id:

@@ -45,6 +45,16 @@ async def reload_configuration_yaml(event: dict, hass: HomeAssistant):  # noqa: 
 
 async def async_setup(hass: HomeAssistant, config: dict[str, Any]):
     """Import integration from config."""
+    yaml_names = {zone[CONF_NAME] for zone in config.get(DOMAIN, [])}
+    # Entries can't be removed during their own setup, so do it before they're set up
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        if entry.source == SOURCE_IMPORT and entry.unique_id not in yaml_names:
+            _LOGGER.warning(
+                "Deleting zone '%s' because it was removed from YAML configuration",
+                entry.unique_id,
+            )
+            await hass.config_entries.async_remove(entry.entry_id)
+
     if DOMAIN in config:
         for entry in config[DOMAIN]:
             hass.async_create_task(
@@ -68,8 +78,6 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry):
     undo_listener = config_entry.add_update_listener(async_update_options)
     data[config_entry.entry_id] = {UNDO_UPDATE_LISTENER: undo_listener}
     config_data = await initialize_with_config(hass, config_entry)
-    if config_data is None:
-        return True
 
     coordinator = ZoneLightingCoordinator(hass, config_data)
     data[config_entry.entry_id][COORDINATOR] = coordinator
