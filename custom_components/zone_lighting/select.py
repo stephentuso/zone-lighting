@@ -85,6 +85,7 @@ class ZoneLightingSelect(ZoneLightingEntity, SelectEntity, RestoreEntity):
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
+        self._update_from_coordinator()
         last_state = await self.async_get_last_state()
         if last_state is None:
             self.async_schedule_update_ha_state()
@@ -111,6 +112,7 @@ class ZoneLightingSelect(ZoneLightingEntity, SelectEntity, RestoreEntity):
     async def async_select_option(self, option: str) -> None:
         self.coordinator.async_set_current_list_val(self._list_type, option)
 
+    @callback
     def async_rollback_option(self) -> None:
         self.coordinator.async_rollback_list_val(self._list_type)
 

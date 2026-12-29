@@ -47,7 +47,8 @@ async def async_get_triggers(
     triggers = []
 
     device = dr.async_get(hass).async_get(device_id)
-    for entry_id in device.config_entries:
+    entry_ids = [item[1] for item in device.identifiers if item[0] == DOMAIN]
+    for entry_id in entry_ids:
         entry = hass.config_entries.async_get_entry(entry_id)
         if not entry:
             continue

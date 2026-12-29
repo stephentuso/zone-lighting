@@ -225,4 +225,6 @@ class LightZone(ZoneLightingEntity, LightGroup, RestoreEntity):
             return
 
         self._attr_is_on = self.coordinator.data[MODEL_STATE]
+        # Replace both values set by the group, HA rejects a mode that isn't supported
         self._attr_supported_color_modes = {ColorMode.ONOFF}
+        self._attr_color_mode = ColorMode.ONOFF

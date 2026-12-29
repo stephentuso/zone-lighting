@@ -9,7 +9,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     CONF_DEVICE_ID,
 )
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry, entity_registry
 from homeassistant.helpers.debounce import Debouncer
 from homeassistant.helpers.update_coordinator import (
@@ -105,11 +105,13 @@ class ZoneLightingCoordinator(DataUpdateCoordinator):
     @property
     def device_id(self):
         if not self._device_id:
-            entry = device_registry.async_get(self.hass).async_get_device(
-                self.device_identifiers
+            devices = device_registry.async_entries_for_config_entry(
+                device_registry.async_get(self.hass), self.config_entry.entry_id
             )
-            if entry:
-                self._device_id = entry.id
+            for device in devices:
+                if self.device_identifiers & device.identifiers:
+                    self._device_id = device.id
+                    break
         return self._device_id
 
     def _async_data_changed(self):
@@ -159,6 +161,7 @@ class ZoneLightingCoordinator(DataUpdateCoordinator):
             return
         self.hass.add_job(self._save_current_scene_debouncer.async_call)
 
+    @callback
     def _async_save_current_scene(self):
         if not self._model[MODEL_STATE]:
             return

@@ -72,9 +72,7 @@ class ZoneLightingScene(ZoneLightingEntity, Scene):
         entities = self._entity_states
         if not entities:
             return
-        task = self.hass.async_add_job(self._async_call_apply)
-        if task:
-            await task
+        await self._async_call_apply()
         self.coordinator.async_set_current_list_val(MODEL_SCENE, self._scene)
 
     async def _async_call_apply(self):
