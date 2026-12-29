@@ -53,6 +53,28 @@ def opt(name, default, validator, ui=None, required=False):
     )
 
 
+def name_list_selector() -> select.ObjectSelector:
+    """
+    Get a selector for a list of names that can be reordered with drag and drop.
+
+    Text selectors can't be reordered. The value of this selector is a list of
+    objects, the options flow converts it from and to the list of names we store.
+    """
+    return select.ObjectSelector(
+        select.ObjectSelectorConfig(
+            multiple=True,
+            label_field=CONF_NAME,
+            fields={
+                CONF_NAME: {
+                    "label": "Name",
+                    "required": True,
+                    "selector": {"text": {}},
+                }
+            },
+        )
+    )
+
+
 OPTIONS_LIST = [
     opt(
         CONF_LIGHTS,
@@ -70,36 +92,21 @@ OPTIONS_LIST = [
         CONF_SCENES,
         DEFAULT_SCENES,
         cv.ensure_list,
-        select.TextSelector(
-            select.TextSelectorConfig(
-                multiple=True,
-                type=select.TextSelectorType.TEXT,
-            )
-        ),
+        name_list_selector(),
         True,
     ),
     opt(
         CONF_SCENES_EVENT,
         DEFAULT_SCENES_EVENT,
         cv.ensure_list,
-        select.TextSelector(
-            select.TextSelectorConfig(
-                multiple=True,
-                type=select.TextSelectorType.TEXT,
-            )
-        ),
+        name_list_selector(),
         False,
     ),
     opt(
         CONF_CONTROLLERS,
         DEFAULT_CONTROLLERS,
         cv.ensure_list,
-        select.TextSelector(
-            select.TextSelectorConfig(
-                multiple=True,
-                type=select.TextSelectorType.TEXT,
-            )
-        ),
+        name_list_selector(),
         True,
     ),
 ]

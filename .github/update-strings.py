@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 import homeassistant.helpers.config_validation as cv
+from homeassistant.helpers.selector import ObjectSelector
 
 sys.path.append(str(Path(__file__).parent.parent))
 
@@ -19,11 +20,13 @@ with strings_fname.open() as f:
 # Set "options"
 data = {}
 data_description = {}
-for k, typ in map(
-    lambda entry: (entry["name"], entry["validator"]), const.OPTIONS_LIST
+for k, typ, ui in map(
+    lambda entry: (entry["name"], entry["validator"], entry["ui"]), const.OPTIONS_LIST
 ):
     desc = const.DOCS[k]
-    if len(desc) > 40 and typ != bool and typ != cv.entity_ids:
+    # HA doesn't show descriptions for object selectors, so keep them in the label
+    has_description = typ != bool and typ != cv.entity_ids
+    if len(desc) > 40 and has_description and not isinstance(ui, ObjectSelector):
         data[k] = k
         data_description[k] = desc
     else:

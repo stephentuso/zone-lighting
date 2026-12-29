@@ -10,6 +10,7 @@ from homeassistant.const import (
     CONF_NAME,
 )
 from homeassistant.core import callback
+from homeassistant.helpers.selector import ObjectSelector
 
 from .const import (  # pylint: disable=unused-import
     DOMAIN,
@@ -17,6 +18,23 @@ from .const import (  # pylint: disable=unused-import
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+# Options that are stored as a list of names, but edited as a list of objects
+NAME_LIST_OPTIONS = {
+    params["name"]
+    for params in OPTIONS_LIST
+    if isinstance(params["ui"], ObjectSelector)
+}
+
+
+def _names_to_items(names: list[str]) -> list[dict[str, str]]:
+    """Convert stored names to the value of a name list selector."""
+    return [{CONF_NAME: name} for name in names if name]
+
+
+def _items_to_names(items: list[dict[str, str]]) -> list[str]:
+    """Convert the value of a name list selector to the names to store."""
+    return [item[CONF_NAME] for item in items if item[CONF_NAME]]
 
 
 class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -70,12 +88,18 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
             return self.async_show_form(step_id="init", data_schema=None)
         errors = {}
         if user_input is not None:
-            return self.async_create_entry(title="", data=user_input)
+            options = {
+                name: _items_to_names(value) if name in NAME_LIST_OPTIONS else value
+                for name, value in user_input.items()
+            }
+            return self.async_create_entry(title="", data=options)
 
         options_schema = {}
         for params in OPTIONS_LIST:
             name = params["name"]
             current_value = conf.options.get(name, params["default"])
+            if name in NAME_LIST_OPTIONS:
+                current_value = _names_to_items(current_value)
             key = (
                 vol.Required(name, default=current_value)
                 if params["required"]
