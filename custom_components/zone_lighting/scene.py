@@ -86,7 +86,7 @@ class ZoneLightingScene(ZoneLightingEntity, Scene):
         await super().async_added_to_hass()
         last_state = await self.async_get_last_state()
 
-        if ATTR_ENTITIES in last_state.attributes:
+        if last_state is not None and ATTR_ENTITIES in last_state.attributes:
             self.coordinator.async_set_scene_states(
                 self._scene, last_state.attributes[ATTR_ENTITIES]
             )

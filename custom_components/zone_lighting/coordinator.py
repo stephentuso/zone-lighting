@@ -259,4 +259,4 @@ class ZoneLightingCoordinator(DataUpdateCoordinator):
     async def async_shutdown(self) -> None:
         """Cancel any scheduled call, and ignore new runs."""
         await super().async_shutdown()
-        await self._save_current_scene_debouncer.async_shutdown()
+        self._save_current_scene_debouncer.async_shutdown()
