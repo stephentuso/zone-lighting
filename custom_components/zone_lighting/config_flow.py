@@ -19,6 +19,11 @@ from .const import (  # pylint: disable=unused-import
 
 _LOGGER = logging.getLogger(__name__)
 
+# Hassfest doesn't allow URLs in translations
+OPTIONS_PLACEHOLDERS = {
+    "docs_url": "https://github.com/stephentuso/zone-lighting#readme"
+}
+
 # Options that are stored as a list of names, but edited as a list of objects
 NAME_LIST_OPTIONS = {
     params["name"]
@@ -85,7 +90,11 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
         """Handle options flow."""
         conf = self.config_entry
         if conf.source == config_entries.SOURCE_IMPORT:
-            return self.async_show_form(step_id="init", data_schema=None)
+            return self.async_show_form(
+                step_id="init",
+                data_schema=None,
+                description_placeholders=OPTIONS_PLACEHOLDERS,
+            )
         errors = {}
         if user_input is not None:
             options = {
@@ -111,4 +120,5 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
             step_id="init",
             data_schema=vol.Schema(options_schema),
             errors=errors,
+            description_placeholders=OPTIONS_PLACEHOLDERS,
         )
