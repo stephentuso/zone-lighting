@@ -23,6 +23,7 @@ Requires Home Assistant 2025.7 or newer.
 | `scenes` | Scenes that save and restore the state of the lights |
 | `event_scenes` | Scenes that are handled by your own automations |
 | `controllers` | Names for the controller dropdown, for use in your automations |
+| `turn_off_grace_period` | Seconds to wait after the zone is turned off before a light turning on can select [Manual](#scenes). Defaults to 0. Increase this if the zone briefly turns back on because its lights report being on while they turn off. |
 
 Drag scenes and controllers to change the order they are listed in.
 
@@ -66,6 +67,8 @@ A new zone has no scene selected, so select one before turning it on.
 **Event scenes** (`event_scenes`) don't change the lights when activated. Instead, the zone's device has "activated" and "deactivated" triggers for each one that you can use in automations.
 
 **Manual** is always available. While it's selected, the zone works like a normal light group, so you can set the brightness and color of all the lights together.
+
+If the zone is off and one of its lights is turned on some other way, the zone switches to Manual and shows as on. The scene that was selected before is restored when the lights are turned off. If you select Manual yourself, it stays selected.
 
 ## Actions
 

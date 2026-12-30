@@ -15,13 +15,14 @@ from homeassistant.core import (
 from .const import (
     ATTR_ENTITIES,
 )
-from .coordinator import MODEL_SCENE, ZoneLightingCoordinator
 from .entity import ZoneLightingEntity
 from .util import get_coordinator, get_scene_unique_id
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigEntry
     from homeassistant.helpers.entity_platform import AddEntitiesCallback
+
+    from .coordinator import ZoneLightingCoordinator
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -72,8 +73,9 @@ class ZoneLightingScene(ZoneLightingEntity, Scene):
         entities = self._entity_states
         if not entities:
             return
+        # Turn the zone on first, otherwise its lights would select Manual
+        self.coordinator.async_scene_activated(self._scene)
         await self._async_call_apply()
-        self.coordinator.async_set_current_list_val(MODEL_SCENE, self._scene)
 
     async def _async_call_apply(self):
         await self.hass.services.async_call(

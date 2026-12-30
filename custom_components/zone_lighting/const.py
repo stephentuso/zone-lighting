@@ -29,6 +29,13 @@ DOCS[CONF_SCENES_EVENT] = "Scenes that will be handled by automations"
 CONF_CONTROLLERS, DEFAULT_CONTROLLERS = "controllers", [""]
 DOCS[CONF_CONTROLLERS] = "Controllers for this zone"
 
+CONF_TURN_OFF_GRACE_PERIOD, DEFAULT_TURN_OFF_GRACE_PERIOD = "turn_off_grace_period", 0
+DOCS[CONF_TURN_OFF_GRACE_PERIOD] = (
+    "Seconds to wait after the zone is turned off before a light turning on can "
+    "select Manual. Increase this if the zone briefly turns back on because its "
+    "lights report being on while they turn off."
+)
+
 
 class OptionParams(TypedDict):
     name: str
@@ -109,6 +116,21 @@ OPTIONS_LIST = [
         name_list_selector(),
         True,
     ),
+    opt(
+        CONF_TURN_OFF_GRACE_PERIOD,
+        DEFAULT_TURN_OFF_GRACE_PERIOD,
+        vol.All(vol.Coerce(float), vol.Range(min=0)),
+        select.NumberSelector(
+            select.NumberSelectorConfig(
+                min=0,
+                max=60,
+                step=1,
+                unit_of_measurement="s",
+                mode=select.NumberSelectorMode.BOX,
+            )
+        ),
+        True,
+    ),
 ]
 
 ACTIVATION_SWITCH = "activation_switch"
@@ -120,6 +142,7 @@ SELECT_CONTROLLER = "select_controller"
 
 ATTR_PREVIOUS_STATE = "previous_state"
 ATTR_ENTITIES = "entities"
+ATTR_SCENE_BEFORE_MANUAL = "scene_before_manual"
 
 MANUAL = "Manual"
 

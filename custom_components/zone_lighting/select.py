@@ -12,10 +12,11 @@ from homeassistant.core import (
     callback,
 )
 from homeassistant.helpers import entity_platform
-from homeassistant.helpers.restore_state import RestoreEntity
+from homeassistant.helpers.restore_state import RestoredExtraData, RestoreEntity
 
 from .const import (
     ATTR_PREVIOUS_STATE,
+    ATTR_SCENE_BEFORE_MANUAL,
     SERVICE_ROLLBACK_SELECT,
 )
 from .coordinator import MODEL_CONTROLLER, MODEL_SCENE, ZoneLightingCoordinator
@@ -96,6 +97,22 @@ class ZoneLightingSelect(ZoneLightingEntity, SelectEntity, RestoreEntity):
             previous = last_state.attributes[ATTR_PREVIOUS_STATE]
             if previous in self._attr_options:
                 self.coordinator.async_set_previous_list_val(self._list_type, previous)
+
+        if self._list_type == MODEL_SCENE:
+            extra_data = await self.async_get_last_extra_data()
+            if extra_data and (
+                scene := extra_data.as_dict().get(ATTR_SCENE_BEFORE_MANUAL)
+            ):
+                self.coordinator.async_set_scene_before_manual(scene)
+
+    @property
+    def extra_restore_state_data(self) -> RestoredExtraData | None:
+        """Return the data that is stored to be restored after a restart."""
+        if self._list_type != MODEL_SCENE:
+            return None
+        return RestoredExtraData(
+            {ATTR_SCENE_BEFORE_MANUAL: self.coordinator.scene_before_manual}
+        )
 
     def _update_from_coordinator(self):
         list_data = self.coordinator.data[self._list_type]

@@ -21,9 +21,12 @@
           "lights": "lights: Light entity ids this zone will control",
           "scenes": "scenes: Simple scenes for this zone, state will be saved in HA scenes",
           "event_scenes": "event_scenes: Scenes that will be handled by automations",
-          "controllers": "controllers: Controllers for this zone"
+          "controllers": "controllers: Controllers for this zone",
+          "turn_off_grace_period": "turn_off_grace_period"
         },
-        "data_description": {}
+        "data_description": {
+          "turn_off_grace_period": "Seconds to wait after the zone is turned off before a light turning on can select Manual. Increase this if the zone briefly turns back on because its lights report being on while they turn off."
+        }
       }
     },
     "error": {

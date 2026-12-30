@@ -75,6 +75,8 @@ class ZoneLightingCoordinator(DataUpdateCoordinator):
         self._event_scenes = get_conf_list_plain(self.config_data, CONF_SCENES_EVENT)
 
         self._scene_restored = False
+        # Set only while Manual is selected because a light was turned on directly
+        self._scene_before_manual: dict[str, str | None] | None = None
 
         scenes = get_conf_list(self.config_data, ListType.SCENE)
         controllers = get_conf_list(self.config_data, ListType.CONTROLLER)
@@ -218,10 +220,75 @@ class ZoneLightingCoordinator(DataUpdateCoordinator):
         )
         self._async_data_changed()
 
+    @property
+    def scene_before_manual(self) -> dict[str, str | None] | None:
+        """The scene to go back to, if Manual was selected automatically."""
+        return self._scene_before_manual
+
+    def async_set_scene_before_manual(self, scene: dict[str, str | None]) -> None:
+        """Set the scene to go back to, used to restore it after a restart."""
+        scene_model = self._model[MODEL_SCENE]
+        if (
+            scene_model["current"] != MANUAL
+            or scene["current"] not in scene_model["values"]
+        ):
+            return
+        self._scene_before_manual = scene
+        self._async_data_changed()
+
+    def async_select_manual_automatically(self) -> None:
+        """Select Manual because a light was turned on while the zone was off."""
+        scene_model = self._model[MODEL_SCENE]
+        if self._model[MODEL_STATE] or scene_model["current"] == MANUAL:
+            return
+
+        # Without a selected scene there is nothing to go back to, Manual is kept
+        if scene_model["current"]:
+            self._scene_before_manual = {
+                "current": scene_model["current"],
+                "previous": scene_model["previous"],
+            }
+        scene_model["previous"] = scene_model["current"]
+        scene_model["current"] = MANUAL
+        self._model[MODEL_STATE] = True
+        self._async_data_changed()
+
+    def async_restore_scene_before_manual(self, *, on: bool) -> None:
+        """Go back to the scene that was replaced by Manual."""
+        if self._scene_before_manual is None:
+            return
+        self._model[MODEL_SCENE].update(self._scene_before_manual)
+        self._scene_before_manual = None
+        self._model[MODEL_STATE] = on
+        if on:
+            self._async_handle_scene_action(
+                ACTION_ACTIVATE, self._model[MODEL_SCENE]["current"]
+            )
+        self._async_data_changed()
+
+    def async_scene_activated(self, scene: str) -> None:
+        """Turn the zone on with a scene that is applied by its own entity."""
+        scene_model = self._model[MODEL_SCENE]
+        if scene != scene_model["current"]:
+            self._save_current_scene_debouncer.async_cancel()
+            if self._model[MODEL_STATE]:
+                self._async_handle_scene_action(
+                    ACTION_DEACTIVATE, scene_model["current"]
+                )
+            scene_model["previous"] = scene_model["current"]
+            scene_model["current"] = scene
+        self._scene_before_manual = None
+        self._model[MODEL_STATE] = True
+        self._async_data_changed()
+
     def async_set_current_list_val(self, type: str, value: str):
         list_model = self._model[type]
         if value not in list_model["values"]:
             return
+
+        if type == MODEL_SCENE:
+            # The scene was chosen, so keep it even if it's Manual
+            self._scene_before_manual = None
 
         if value == list_model["current"]:
             return
